@@ -1,0 +1,26 @@
+{
+  "name": "vp-election-scoring",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Weighted panel scoring for a Vice President election",
+  "scripts": {
+    "dev": "node local-server.js",
+    "test": "node test/run.js",
+    "test:ui": "node test/ui.js",
+    "test:pg": "node test/pg.js",
+    "test:blob": "node test/blob.js",
+    "test:all": "node test/run.js && node test/blob.js && node test/pg.js && node test/ui.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
+    "@vercel/blob": "^2.8.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.5",
+    "playwright": "^1.62.1"
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+election-data.json
+election-data.*.json
+.vercel
+.env
+.env.local
+.DS_Store
+
+# Leftover source material — brand PDF, raw uploads — kept locally, never pushed.
+trash/

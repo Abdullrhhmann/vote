@@ -1,0 +1,797 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VP Election — Scoring Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --paper:#F0EEE9; --paper-2:#FFFFFF; --ink:#14141A; --ink-soft:#5D5D6B;
+    --riso:#2A2AE0; --riso-tint:#DEDEFB; --stamp:#E33A1F; --ok:#137A4E; --rule:#D4D1C8;
+    --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--body);min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    background-image:linear-gradient(var(--rule) 1px,transparent 1px);
+    background-size:100% 28px;background-position:0 -1px}
+  .wrap{max-width:780px;margin:0 auto;padding:20px 18px 72px}
+  .wrap.wide{max-width:1060px}
+
+  h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.02em;margin:0}
+  h1{font-size:clamp(26px,6.4vw,40px);line-height:1.03}
+  h2{font-size:clamp(19px,4.2vw,25px);line-height:1.12}
+  p{line-height:1.55;margin:0}
+  .eyebrow{font-family:var(--mono);font-size:11px;font-weight:700;text-transform:uppercase;
+    letter-spacing:.16em;color:var(--riso)}
+  .muted{color:var(--ink-soft);font-size:13.5px}
+  .mono{font-family:var(--mono)}
+
+  .masthead{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 0 16px;border-bottom:3px solid var(--ink);margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:9px}
+  .brand svg{color:var(--riso)}
+  .brand b{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:-.02em}
+  .live{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;color:var(--ink-soft)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--stamp);animation:pulse 1.8s infinite}
+  .dot.off{background:var(--ink-soft);animation:none}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+  .card{background:var(--paper-2);border:2px solid var(--ink);border-radius:4px;padding:20px;
+    margin-bottom:16px;box-shadow:4px 4px 0 rgba(20,20,26,.1)}
+  .card.flat{box-shadow:none}
+  .sep{height:1px;background:var(--rule);margin:18px 0}
+
+  label.f{display:block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--ink-soft);margin:0 0 7px}
+  input[type=text],input[type=password],textarea{width:100%;font-family:var(--body);font-size:16px;
+    color:var(--ink);background:var(--paper-2);border:2px solid var(--ink);border-radius:3px;
+    padding:11px 12px;outline:none}
+  input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--riso);outline-offset:2px}
+  textarea{resize:vertical;min-height:96px;font-family:var(--mono);font-size:13px;line-height:1.6}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--display);
+    font-weight:800;font-size:16px;letter-spacing:-.01em;background:var(--riso);color:#fff;
+    border:2px solid var(--ink);border-radius:3px;padding:13px 20px;cursor:pointer;
+    box-shadow:3px 3px 0 var(--ink);transition:transform .08s ease,box-shadow .08s ease}
+  .btn:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+  .btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+  .btn[disabled]{opacity:.4;pointer-events:none}
+  .btn.wide{width:100%;padding:16px 20px;font-size:17px}
+  .btn.ghost{background:var(--paper-2);color:var(--ink)}
+  .btn.danger{background:var(--stamp)}
+  .btn.sm{font-size:13px;padding:9px 13px;box-shadow:2px 2px 0 var(--ink)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+
+  /* group picker */
+  .grp{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:var(--paper-2);
+    border:2px solid var(--ink);border-radius:3px;padding:15px 16px;cursor:pointer;font-family:var(--body);
+    color:var(--ink);box-shadow:3px 3px 0 rgba(20,20,26,.12);margin-bottom:11px;transition:background .12s}
+  .grp:hover{background:var(--riso-tint)}
+  .grp .w{flex:none;font-family:var(--display);font-weight:800;font-size:20px;color:var(--riso);
+    min-width:52px;text-align:center;border-inline-end:2px solid var(--rule);padding-inline-end:12px}
+  .grp .g-n{font-size:16.5px;font-weight:600;line-height:1.25}
+  .grp .g-d{font-size:12.5px;color:var(--ink-soft);margin-top:3px}
+
+  /* candidate tabs */
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px;-webkit-overflow-scrolling:touch}
+  .tab{flex:none;font-family:var(--mono);font-size:12.5px;font-weight:700;border:2px solid var(--ink);
+    background:var(--paper-2);color:var(--ink);border-radius:3px;padding:9px 13px;cursor:pointer;white-space:nowrap}
+  .tab.on{background:var(--ink);color:#fff}
+  .tab .tick{color:var(--ok);font-weight:700}
+  .tab.on .tick{color:#7FE0B0}
+
+  /* criterion scoring */
+  .crit{padding:15px 0;border-bottom:1px solid var(--rule)}
+  .crit:last-child{border-bottom:0}
+  .crit-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:11px}
+  .crit-n{font-family:var(--display);font-weight:600;font-size:16px;line-height:1.2}
+  .crit-w{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--riso);
+    background:var(--riso-tint);padding:3px 7px;border-radius:2px;white-space:nowrap}
+  .scale{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+  .sc{font-family:var(--mono);font-size:13px;font-weight:700;border:2px solid var(--ink);
+    background:var(--paper);color:var(--ink);border-radius:2px;padding:9px 0;cursor:pointer;min-height:40px}
+  .sc:hover{background:var(--riso-tint)}
+  .sc.on{background:var(--riso);color:#fff}
+  .anchors{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-top:7px}
+  .prog{font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-soft);text-align:center;margin:16px 0 0}
+
+  .stamp{display:inline-block;transform:rotate(-7deg);border:4px double var(--stamp);color:var(--stamp);
+    font-family:var(--display);font-weight:800;font-size:clamp(24px,6.4vw,36px);letter-spacing:.06em;
+    padding:8px 20px;border-radius:5px;opacity:.92;animation:slam .38s cubic-bezier(.2,1.4,.5,1) both}
+  @keyframes slam{from{transform:rotate(-7deg) scale(2.4);opacity:0}to{transform:rotate(-7deg) scale(1);opacity:.92}}
+  @media (prefers-reduced-motion:reduce){.stamp,.dot{animation:none}.btn,.grp,.sc{transition:none}}
+
+  /* results */
+  .res{display:grid;gap:15px}
+  .res-row{border-bottom:1px solid var(--rule);padding-bottom:14px}
+  .res-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+  .res-name{font-family:var(--display);font-weight:600;font-size:16.5px;line-height:1.2}
+  .res-num{font-family:var(--mono);font-weight:700;font-size:17px;white-space:nowrap}
+  .res-num span{color:var(--ink-soft);font-weight:400;font-size:11px;margin-inline-start:5px}
+  .bar{height:13px;background:var(--riso-tint);border:1.5px solid var(--ink);border-radius:2px;overflow:hidden;display:flex}
+  .bar i{display:block;height:100%;transition:width .5s cubic-bezier(.3,1,.4,1)}
+  .bar i.s1{background:var(--riso)}
+  .bar i.s2{background:repeating-linear-gradient(45deg,#6b6bf5 0 5px,#8a8af8 5px 10px)}
+  .bar i.s3{background:repeating-linear-gradient(45deg,#a9a9fa 0 5px,#c5c5fc 5px 10px)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:14px}
+  .legend b{display:inline-block;width:11px;height:11px;border:1.5px solid var(--ink);
+    vertical-align:-2px;margin-inline-end:5px}
+  .badge{display:inline-block;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;background:var(--riso);color:#fff;padding:3px 7px;border-radius:2px;
+    vertical-align:middle;margin-inline-start:6px}
+  .badge.tie{background:var(--stamp)}
+  .gsplit{display:flex;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;
+    color:var(--ink-soft);margin-top:8px}
+  .gsplit b{color:var(--ink)}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink);background:var(--paper-2);
+    border-radius:4px;overflow:hidden;margin-bottom:16px}
+  .stat{padding:14px 12px;border-inline-end:2px solid var(--ink)}
+  .stat:last-child{border-inline-end:0}
+  .stat b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(22px,5.4vw,30px);line-height:1}
+  .stat span{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-soft);display:block;margin-top:5px}
+
+  table.mx{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.mx th,table.mx td{border:1px solid var(--rule);padding:8px 9px;text-align:start}
+  table.mx th{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-soft);background:var(--paper)}
+  table.mx td.n{font-family:var(--mono);font-weight:700;text-align:end}
+  .scroll{overflow-x:auto}
+
+  .tog{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--rule)}
+  .tog:last-child{border-bottom:0}
+  .tog .t-l{font-size:14.5px;font-weight:600}
+  .tog .t-d{font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+  .sw{flex:none;width:52px;height:30px;border:2px solid var(--ink);border-radius:20px;background:var(--paper);
+    cursor:pointer;position:relative;padding:0}
+  .sw i{position:absolute;top:2px;inset-inline-start:2px;width:22px;height:22px;border-radius:50%;
+    background:var(--ink);transition:.16s ease}
+  .sw.on{background:var(--ok)}
+  .sw.on i{inset-inline-start:24px;background:#fff}
+
+  .cand-edit{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .cand-edit .idx{font-family:var(--mono);font-weight:700;font-size:13px;width:22px;flex:none;color:var(--ink-soft)}
+  .x{flex:none;width:38px;height:42px;border:2px solid var(--ink);background:var(--paper);border-radius:3px;
+    cursor:pointer;font-size:17px;line-height:1;color:var(--stamp);font-weight:700}
+  .gbox{border:2px solid var(--ink);border-radius:3px;padding:15px;margin-bottom:13px;background:var(--paper)}
+  .gbox .gh{display:flex;gap:10px;align-items:flex-end;margin-bottom:12px}
+  .gbox .gh .nm{flex:1}
+  .gbox .gh .wt{width:92px;flex:none}
+
+  .note{border-inline-start:4px solid var(--riso);background:var(--riso-tint);padding:11px 13px;
+    font-size:13.5px;line-height:1.5;border-radius:0 3px 3px 0}
+  .note.warn{border-color:var(--stamp);background:#FBE2DD}
+  .note.ok{border-color:var(--ok);background:#DDF0E7}
+  .center{text-align:center}
+  .chip{font-family:var(--mono);font-size:11.5px;border:1.5px solid var(--rule);background:var(--paper);
+    padding:4px 8px;border-radius:20px;color:var(--ink-soft)}
+  .chip b{color:var(--ink);font-weight:700}
+  .voters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;
+    font-family:var(--mono);font-size:12.5px;padding:11px 16px;border-radius:3px;z-index:50;opacity:0;
+    pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+  .toast.show{opacity:1}
+  a.link{color:var(--riso);font-family:var(--mono);font-size:12px;text-decoration:none;
+    border-bottom:1.5px solid var(--riso);cursor:pointer}
+  .foot{margin-top:26px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+  @media(max-width:420px){ .scale{grid-template-columns:repeat(5,1fr)} }
+</style>
+
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================================
+   VP Election — weighted panel scoring
+   #/        judge scorecard      #/admin   returning officer dashboard
+   ========================================================================== */
+
+const S = window.storage, app = document.getElementById('app'), K_ACTIVE = 'poll:active';
+
+let cfg=null, pid=null, voterId=null, isAdmin=false, timer=null;
+let mine=null;                       // my submitted ballot {g, n, sc, key}
+let ballots=[];                      // [{vid, g, n, sc}]
+const valCache = new Map();          // full key -> parsed value (keys are immutable per revision)
+
+/* ---------- storage (never throws) ---------- */
+async function sget(k,sh){ try{ const r=await S.get(k,sh); return r?JSON.parse(r.value):null; }catch(e){ return null; } }
+async function sset(k,v,sh){ try{ return !!(await S.set(k,JSON.stringify(v),sh)); }catch(e){ return false; } }
+async function sdel(k,sh){ try{ await S.delete(k,sh); }catch(e){} }
+async function slist(p,sh){ try{ const r=await S.list(p,sh); return (r&&r.keys)||[]; }catch(e){ return []; } }
+
+/* ---------- utils ---------- */
+const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n))).map(b=>('0'+(b%36).toString(36)).slice(-1)).join('');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isRTL=s=>/[\u0600-\u06FF\u0750-\u077F]/.test(String(s||''));
+const dirOf=s=>isRTL(s)?' dir="rtl"':' dir="ltr"';
+const LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const r1=n=>Math.round(n*10)/10;
+let toastT;
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
+
+/* ---------- default configuration (yours) ---------- */
+function defaultCfg(){
+  return {
+    question:'Vice President Election',
+    title:'Score every candidate on each criterion. 1 is weak, 10 is outstanding.',
+    seats:2,
+    candidates:['','','',''],
+    expected:60,
+    pin:'',
+    open:false, showResults:false, allowChange:true, askName:true,
+    groups:[
+      { id:'high', name:'High Board & Faculty Advisor', weight:50, code:'', criteria:[
+        {n:'Leadership',w:20},{n:'Vision & Strategic Thinking',w:15},{n:'Execution / Action Plan',w:15},
+        {n:'Problem Solving',w:15},{n:'Communication',w:10},{n:'Team Management',w:10},
+        {n:'Organizational Understanding',w:10},{n:'Big Idea',w:5}]},
+      { id:'board', name:'Board', weight:25, code:'', criteria:[
+        {n:'Teamwork',w:15},{n:'Communication',w:20},{n:'Conflict Management',w:15},
+        {n:'Vision',w:20},{n:'Team Analysis & Action Plan',w:30}]},
+      { id:'members', name:'Members', weight:25, code:'', criteria:[
+        {n:'Vision',w:25},{n:'Planning',w:25},{n:'Overall Confidence',w:15},
+        {n:'Action Plan Rating',w:25},{n:'Big Idea Rating',w:10}]}
+    ]
+  };
+}
+const groupById = id => cfg.groups.find(g=>g.id===id);
+
+/* ---------- identity ---------- */
+async function initVoter(){
+  let id = await sget('me:id',false);
+  if(!id){ id = rid(10); await sset('me:id',id,false); }
+  voterId = id;
+}
+
+/* ---------- load ---------- */
+async function loadPoll(){
+  const a = await sget(K_ACTIVE,true);
+  pid = (a&&a.pid)||null;
+  cfg = pid ? await sget('cfg:'+pid,true) : null;
+  if(!cfg) pid=null;
+}
+/* keys: b:<pid>:<voterId>:<rev>   value: {g,n,sc}  — rev makes each write a new immutable key */
+async function loadBallots(){
+  if(!pid){ ballots=[]; mine=null; return; }
+  const keys = await slist('b:'+pid+':',true);
+  const latest = new Map();                       // voterId -> {key, rev}
+  for(const k of keys){
+    const p=k.split(':'); const vid=p[2], rev=parseInt(p[3],10)||0;
+    const cur=latest.get(vid);
+    if(!cur || rev>cur.rev) latest.set(vid,{key:k,rev});
+  }
+  const live=new Set([...latest.values()].map(v=>v.key));
+  for(const k of valCache.keys()) if(!live.has(k)) valCache.delete(k);
+
+  const out=[]; mine=null;
+  for(const [vid,{key}] of latest){
+    let v = valCache.get(key);
+    if(v===undefined){ v = await sget(key,true); if(v) valCache.set(key,v); }
+    if(!v || !v.sc) continue;
+    const b={vid,g:v.g,n:v.n||'',sc:v.sc,key};
+    out.push(b);
+    if(vid===voterId) mine=b;
+  }
+  ballots=out;
+}
+
+/* ---------- scoring maths ---------- */
+/* one judge's score for one candidate, 0-100 */
+function scoreOf(group, sc, ci){
+  const arr = sc[ci]; if(!arr) return null;
+  let total=0, wsum=0;
+  group.criteria.forEach((c,k)=>{
+    const v = arr[k];
+    if(typeof v==='number' && v>=1 && v<=10){ total += (v/10)*c.w; wsum += c.w; }
+  });
+  return wsum ? (total/wsum)*100 : null;
+}
+function results(){
+  const gs = cfg.groups.map(g=>({...g, judges: ballots.filter(b=>b.g===g.id)}));
+  const present = gs.filter(g=>g.judges.length>0);
+  const wsum = present.reduce((s,g)=>s+g.weight,0) || 1;   // redistribute absent groups' weight
+
+  const rows = cfg.candidates.map((name,ci)=>{
+    const parts = gs.map(g=>{
+      const vals = g.judges.map(b=>scoreOf(g,b.sc,ci)).filter(v=>v!==null);
+      const avg = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
+      return {id:g.id, name:g.name, weight:g.weight, n:vals.length, avg,
+              eff: avg===null?0:(g.weight/wsum), contrib: avg===null?0:avg*(g.weight/wsum)};
+    });
+    const final = parts.reduce((s,p)=>s+p.contrib,0);
+    return {ci, name, parts, final};
+  }).sort((a,b)=> b.final-a.final || a.ci-b.ci);
+
+  const seats = cfg.seats||2;
+  const cut = rows[seats-1] ? rows[seats-1].final : 0;
+  const tied = ballots.length>0 && rows.filter(r=>Math.abs(r.final-cut)<0.05).length>1
+               && rows.filter(r=>r.final>cut+0.05).length<seats;
+  rows.forEach((r,i)=>{ r.win = ballots.length>0 && i<seats && r.final>0;
+                        r.tie = tied && Math.abs(r.final-cut)<0.05; });
+  return {rows, groups:gs, missing:gs.filter(g=>!g.judges.length), tied, wsum};
+}
+
+/* ==========================================================================
+   JUDGE
+   ========================================================================== */
+let jGroup=null, jName='', jScores={}, jTab=0, codeTry='', pickedGroup=null;
+
+const criteriaDone = (g,ci) => (jScores[ci]||[]).filter(v=>typeof v==='number').length;
+const candDone = (g,ci) => criteriaDone(g,ci) === g.criteria.length;
+function allDone(g){ return cfg.candidates.every((_,ci)=>candDone(g,ci)); }
+
+async function renderJudge(){
+  app.className='wrap';
+
+  if(!cfg){
+    app.innerHTML = masthead(false) + `<div class="card center">
+      <div class="eyebrow">Not open yet</div>
+      <h2 style="margin:10px 0 8px">No election running</h2>
+      <p class="muted">The returning officer hasn't opened scoring. This page refreshes itself.</p></div>
+      <div class="foot"><span class="muted mono">SCORING PANEL</span><a class="link" href="#/admin">Officer →</a></div>`;
+    return;
+  }
+
+  /* already submitted, locked */
+  if(mine && !cfg.allowChange){
+    const g=groupById(mine.g);
+    app.innerHTML = masthead(cfg.open) + `<div class="card center">
+      <div class="eyebrow">${esc(g?g.name:'Panel')}</div>
+      <div style="padding:18px 0 6px"><div class="stamp">SCORED</div></div>
+      <p class="muted">Your scorecard is submitted and locked. Thank you.</p></div>`
+      + (cfg.showResults ? resultsCard(false) : '')
+      + `<div class="foot"><span class="muted mono">${ballots.length} SCORECARDS</span><a class="link" href="#/admin">Officer →</a></div>`;
+    return;
+  }
+
+  if(!cfg.open && !mine){
+    app.innerHTML = masthead(false) + `<div class="card center">
+      <div class="eyebrow">Scoring closed</div>
+      <h2 style="margin:10px 0 8px">${esc(cfg.question)}</h2>
+      <p class="muted">Scoring isn't open right now.</p></div>`
+      + (cfg.showResults ? resultsCard(false) : '')
+      + `<div class="foot"><span class="muted mono">CLOSED</span><a class="link" href="#/admin">Officer →</a></div>`;
+    return;
+  }
+
+  /* step 1 — which panel are you on */
+  if(!jGroup){
+    if(mine){ jGroup = mine.g; jScores = JSON.parse(JSON.stringify(mine.sc)); jName = mine.n||''; }
+    else return renderGroupPick();
+  }
+  const g = groupById(jGroup);
+  if(!g){ jGroup=null; return renderGroupPick(); }
+
+  /* step 2 — scorecard */
+  const cands = cfg.candidates;
+  const ci = Math.min(jTab, cands.length-1);
+  const scores = jScores[ci] || [];
+  const doneCount = cands.filter((_,i)=>candDone(g,i)).length;
+
+  app.innerHTML = masthead(cfg.open) + `
+    <div class="card">
+      <div class="eyebrow">${esc(g.name)} · ${g.weight}% of the result</div>
+      <h1 style="margin:11px 0 0"${dirOf(cfg.question)}>${esc(cfg.question)}</h1>
+      ${cfg.title?`<p class="muted" style="margin-top:9px"${dirOf(cfg.title)}>${esc(cfg.title)}</p>`:''}
+    </div>
+
+    <div class="tabs">${cands.map((c,i)=>`<button class="tab${i===ci?' on':''}" data-tab="${i}">
+      ${LETTERS[i]} · ${esc(c)} ${candDone(g,i)?'<span class="tick">✓</span>':''}</button>`).join('')}</div>
+
+    <div class="card">
+      <h2${dirOf(cands[ci])}>${esc(cands[ci])}</h2>
+      <p class="muted" style="margin-top:5px">${criteriaDone(g,ci)} of ${g.criteria.length} criteria scored</p>
+      <div class="sep"></div>
+      ${g.criteria.map((c,k)=>`
+        <div class="crit">
+          <div class="crit-h">
+            <div class="crit-n"${dirOf(c.n)}>${esc(c.n)}</div>
+            <div class="crit-w">${c.w}%</div>
+          </div>
+          <div class="scale">${Array.from({length:10},(_,j)=>{
+            const v=j+1, on = scores[k]===v;
+            return `<button class="sc${on?' on':''}" data-k="${k}" data-v="${v}">${v}</button>`;
+          }).join('')}</div>
+          <div class="anchors"><span>1 · weak</span><span>10 · outstanding</span></div>
+        </div>`).join('')}
+    </div>
+
+    ${cfg.askName?`<div class="card flat"><label class="f" for="jn">Your name (optional)</label>
+      <input type="text" id="jn" maxlength="28" placeholder="e.g. Sara" value="${esc(jName)}"></div>`:''}
+
+    <div class="row" style="gap:10px">
+      ${ci>0?`<button class="btn ghost" id="prev">← ${esc(cands[ci-1])}</button>`:''}
+      ${ci<cands.length-1?`<button class="btn ghost" id="next" style="flex:1">${esc(cands[ci+1])} →</button>`:''}
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn wide" id="submit" ${allDone(g)?'':'disabled'}>
+        ${mine?'Update my scorecard':'Submit scorecard'}</button>
+      <p class="prog">${doneCount} of ${cands.length} candidates complete${allDone(g)?' — ready to submit':''}</p>
+    </div>
+    <div class="foot"><a class="link" id="switch">Wrong panel? Switch</a><span class="muted mono">${ballots.length} IN</span></div>`;
+
+  app.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ jTab=+b.dataset.tab; renderJudge(); });
+  app.querySelectorAll('.sc').forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.k, v=+b.dataset.v;
+    const arr=(jScores[ci]||[]).slice(); arr[k] = arr[k]===v ? undefined : v;
+    jScores[ci]=arr; renderJudge();
+  });
+  const p=document.getElementById('prev'); if(p) p.onclick=()=>{ jTab=ci-1; window.scrollTo(0,0); renderJudge(); };
+  const n=document.getElementById('next'); if(n) n.onclick=()=>{ jTab=ci+1; window.scrollTo(0,0); renderJudge(); };
+  const nm=document.getElementById('jn'); if(nm) nm.oninput=e=>jName=e.target.value;
+  document.getElementById('switch').onclick=()=>{ jGroup=null; pickedGroup=null; renderGroupPick(); };
+  document.getElementById('submit').onclick=async ()=>{
+    const btn=document.getElementById('submit'); btn.disabled=true; btn.textContent='Saving…';
+    if(mine) await sdel(mine.key,true);
+    const key=`b:${pid}:${voterId}:${Date.now()}`;
+    const ok=await sset(key,{g:jGroup,n:(jName||'').slice(0,28),sc:jScores},true);
+    if(!ok){ toast('Could not save. Check connection and try again.'); return renderJudge(); }
+    await sset('me:name',jName||'',false); await sset('me:group',jGroup,false);
+    toast('Scorecard submitted'); window.scrollTo(0,0);
+    await loadBallots(); renderJudge();
+  };
+}
+
+function renderGroupPick(){
+  app.className='wrap';
+  const needCode = pickedGroup && pickedGroup.code;
+  app.innerHTML = masthead(cfg.open) + `
+    <div class="card">
+      <div class="eyebrow">Step 1 of 2</div>
+      <h1 style="margin:11px 0 8px">Which panel are you on?</h1>
+      <p class="muted">Each panel scores different criteria and carries different weight.</p>
+      <div style="margin-top:18px">
+        ${cfg.groups.map(g=>`<button class="grp" data-g="${g.id}">
+          <span class="w">${g.weight}%</span>
+          <span><span class="g-n"${dirOf(g.name)}>${esc(g.name)}</span>
+          <span class="g-d">${g.criteria.length} criteria${g.code?' · code required':''}</span></span>
+        </button>`).join('')}
+      </div>
+      ${needCode?`<div class="sep"></div>
+        <label class="f" for="code">Access code for ${esc(pickedGroup.name)}</label>
+        <input type="password" id="code" maxlength="12" value="${esc(codeTry)}">
+        <div style="margin-top:12px"><button class="btn wide" id="go">Continue</button></div>`:''}
+    </div>
+    <div class="foot"><span class="muted mono">SCORING PANEL</span><a class="link" href="#/admin">Officer →</a></div>`;
+
+  app.querySelectorAll('.grp').forEach(b=>b.onclick=()=>{
+    const g=groupById(b.dataset.g);
+    if(g.code){ pickedGroup=g; codeTry=''; return renderGroupPick(); }
+    jGroup=g.id; jTab=0; jScores={}; renderJudge();
+  });
+  const c=document.getElementById('code');
+  if(c){ c.focus(); c.oninput=e=>codeTry=e.target.value;
+    c.onkeydown=e=>{ if(e.key==='Enter') document.getElementById('go').click(); };
+    document.getElementById('go').onclick=()=>{
+      if(codeTry===pickedGroup.code){ jGroup=pickedGroup.id; jTab=0; jScores={}; pickedGroup=null; renderJudge(); }
+      else toast('Wrong code for that panel');
+    };
+  }
+}
+
+/* ---------- results rendering ---------- */
+function resultsCard(admin){
+  const R = results();
+  const max = Math.max(1,...R.rows.map(r=>r.final));
+  const gcls = {0:'s1',1:'s2',2:'s3'};
+  return `<div class="card${admin?'':' flat'}">
+    <div class="eyebrow">Standings</div>
+    <h2 style="margin:9px 0 4px">${ballots.length} scorecard${ballots.length===1?'':'s'} in</h2>
+    <div class="sep"></div>
+    ${R.missing.length?`<div class="note warn" style="margin-bottom:14px"><b>No scores yet from:</b>
+      ${R.missing.map(g=>esc(g.name)).join(', ')}. Their weight is redistributed across the panels that have voted, so these numbers will move.</div>`:''}
+    ${R.tied?`<div class="note warn" style="margin-bottom:14px"><b>Too close to call for the last seat.</b> Scores are level within 0.1 — you'll need a tiebreak.</div>`:''}
+    <div class="legend">${cfg.groups.map((g,i)=>`<span><b class="${gcls[i]||'s3'}" style="background:${i===0?'var(--riso)':(i===1?'#7d7df6':'#b7b7fb')}"></b>${esc(g.name)} ${g.weight}%</span>`).join('')}</div>
+    <div class="res">${R.rows.map(r=>`
+      <div class="res-row">
+        <div class="res-head">
+          <div class="res-name"${dirOf(r.name)}>${esc(r.name)}${r.win?`<span class="badge${r.tie?' tie':''}">${r.tie?'Tied':'Elected'}</span>`:''}</div>
+          <div class="res-num">${r1(r.final)}<span>/ 100</span></div>
+        </div>
+        <div class="bar">${r.parts.map((p,i)=>`<i class="${gcls[i]||'s3'}" style="width:${max?(p.contrib/max*100):0}%"></i>`).join('')}</div>
+        ${admin?`<div class="gsplit">${r.parts.map(p=>`<span>${esc(p.name.split(' ')[0])}: <b>${p.avg===null?'—':r1(p.avg)}</b> <span style="opacity:.6">(${p.n})</span></span>`).join('')}</div>`:''}
+      </div>`).join('')}</div>
+  </div>`;
+}
+
+function masthead(live){
+  return `<div class="masthead">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 8h18v12H3z"/><path d="M8 8V4h8v4"/><path d="M12 12v4"/></svg>
+      <b>Scoring Panel</b></div>
+    <span class="live"><span class="dot${live?'':' off'}"></span>${live?'Scoring open':'Closed'}</span>
+  </div>`;
+}
+
+/* ==========================================================================
+   OFFICER DASHBOARD
+   ========================================================================== */
+let draft=null, setupStep=0, pinTry='';
+
+async function renderAdmin(){
+  app.className='wrap wide';
+  if(!cfg) return renderSetup();
+  if(!isAdmin) return renderPin();
+
+  const R = results();
+  const counts = cfg.groups.map(g=>({g, n: ballots.filter(b=>b.g===g.id).length}));
+  const named = ballots.filter(b=>b.n);
+
+  app.innerHTML = masthead(cfg.open) + `
+    <div class="eyebrow">Returning officer</div>
+    <h1 style="margin:11px 0 18px"${dirOf(cfg.question)}>${esc(cfg.question)}</h1>
+
+    <div class="stats">
+      <div class="stat"><b>${ballots.length}</b><span>Scorecards in</span></div>
+      <div class="stat"><b>${Math.round(ballots.length/(cfg.expected||60)*100)}%</b><span>of ${cfg.expected||60} expected</span></div>
+      <div class="stat"><b>${cfg.seats}</b><span>Seats to fill</span></div>
+    </div>
+
+    <div class="card flat" style="padding:14px 16px">
+      <div class="row" style="gap:8px">${counts.map(c=>`<span class="chip"><b>${c.n}</b> ${esc(c.g.name)} · ${c.g.weight}%</span>`).join('')}</div>
+    </div>
+
+    ${resultsCard(true)}
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div><div class="eyebrow">Criterion breakdown</div>
+          <p class="muted" style="margin-top:4px">Average 1–10 score per criterion, by panel</p></div>
+        <button class="btn ghost sm" id="refresh">Refresh now</button>
+      </div>
+      <div class="sep"></div>
+      ${cfg.groups.map(g=>{
+        const js = ballots.filter(b=>b.g===g.id);
+        if(!js.length) return `<p class="muted" style="margin-bottom:14px"><b>${esc(g.name)}</b> — no scorecards yet</p>`;
+        return `<div style="margin-bottom:20px">
+          <h3 class="mono" style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--riso);margin-bottom:9px">${esc(g.name)} · ${js.length} judge${js.length===1?'':'s'}</h3>
+          <div class="scroll"><table class="mx"><thead><tr><th>Criterion</th><th style="text-align:end">Wt</th>
+            ${cfg.candidates.map(c=>`<th style="text-align:end">${esc(c)}</th>`).join('')}</tr></thead><tbody>
+            ${g.criteria.map((c,k)=>`<tr><td>${esc(c.n)}</td><td class="n">${c.w}%</td>
+              ${cfg.candidates.map((_,ci)=>{
+                const vals=js.map(b=>(b.sc[ci]||[])[k]).filter(v=>typeof v==='number');
+                return `<td class="n">${vals.length?r1(vals.reduce((a,b)=>a+b,0)/vals.length):'—'}</td>`;
+              }).join('')}</tr>`).join('')}
+          </tbody></table></div></div>`;
+      }).join('')}
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Controls</div>
+      <div style="margin-top:10px">
+        ${togHTML('open','Scoring open','Judges can submit and revise',cfg.open)}
+        ${togHTML('showResults','Show standings to judges','Otherwise only you see them',cfg.showResults)}
+        ${togHTML('allowChange','Allow revising a scorecard','Otherwise it locks after submitting',cfg.allowChange)}
+        ${togHTML('askName','Ask for judge name','Optional field on the scorecard',cfg.askName)}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Judges ${named.length?`(${named.length} named)`:''}</div>
+      ${named.length?`<div class="voters">${named.map(b=>{const g=groupById(b.g);
+        return `<span class="chip"><b>${esc(b.n)}</b> · ${esc(g?g.name.split(' ')[0]:'?')}</span>`;}).join('')}</div>`
+        :`<p class="muted" style="margin-top:8px">No names collected yet.</p>`}
+      <div class="sep"></div>
+      <div class="row">
+        <button class="btn ghost sm" id="csv">Export CSV</button>
+        <button class="btn ghost sm" id="edit">Edit setup</button>
+        <button class="btn danger sm" id="reset">Clear all scorecards</button>
+      </div>
+      <div id="csvbox" style="margin-top:14px"></div>
+    </div>
+
+    <div class="foot"><a class="link" href="#/">← Scorecard</a><span class="muted mono">POLL ${pid.toUpperCase()}</span></div>`;
+
+  document.getElementById('refresh').onclick=tick;
+  app.querySelectorAll('.sw').forEach(sw=>sw.onclick=async()=>{
+    cfg[sw.dataset.k]=!cfg[sw.dataset.k];
+    await sset('cfg:'+pid,cfg,true); renderAdmin();
+  });
+  document.getElementById('edit').onclick=()=>{ draft=JSON.parse(JSON.stringify(cfg)); setupStep=1; renderSetup(); };
+  document.getElementById('reset').onclick=async()=>{
+    if(!confirm('Delete every scorecard? This cannot be undone.')) return;
+    for(const k of await slist('b:'+pid+':',true)) await sdel(k,true);
+    valCache.clear(); toast('All scorecards cleared'); await tick();
+  };
+  document.getElementById('csv').onclick=()=>{
+    const R=results();
+    const rows=[['FINAL'],['candidate','weighted_score_100', ...cfg.groups.map(g=>g.name+' avg'), 'elected']];
+    R.rows.forEach(r=>rows.push([r.name, r1(r.final), ...r.parts.map(p=>p.avg===null?'':r1(p.avg)), r.win?'YES':'']));
+    rows.push([],['RAW SCORES'],['judge','panel','candidate','criterion','weight','score_1_10']);
+    ballots.forEach(b=>{ const g=groupById(b.g); if(!g) return;
+      cfg.candidates.forEach((c,ci)=>g.criteria.forEach((cr,k)=>{
+        const v=(b.sc[ci]||[])[k];
+        if(typeof v==='number') rows.push([b.n||'anonymous',g.name,c,cr.n,cr.w,v]);
+      }));
+    });
+    const csv=rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+    document.getElementById('csvbox').innerHTML=`<label class="f">CSV — select all and copy</label><textarea id="csvt" readonly style="min-height:150px">${esc(csv)}</textarea>`;
+    const t=document.getElementById('csvt'); t.focus(); t.select();
+    if(navigator.clipboard) navigator.clipboard.writeText(csv).then(()=>toast('CSV copied'),()=>{});
+  };
+}
+
+function togHTML(k,l,d,on){
+  return `<div class="tog"><div><div class="t-l">${l}</div><div class="t-d">${d}</div></div>
+    <button class="sw${on?' on':''}" data-k="${k}" role="switch" aria-checked="${!!on}" aria-label="${l}"><i></i></button></div>`;
+}
+
+async function renderPin(){
+  app.innerHTML = masthead(cfg.open) + `
+    <div class="card" style="max-width:420px;margin:8vh auto 0">
+      <div class="eyebrow">Officer access</div>
+      <h2 style="margin:10px 0 6px">Enter the PIN</h2>
+      <p class="muted" style="margin-bottom:16px">Set when the election was created.</p>
+      <input type="password" id="pin" inputmode="numeric" maxlength="8" placeholder="••••">
+      <div style="margin-top:14px"><button class="btn wide" id="go">Open dashboard</button></div>
+      <p class="muted center" style="margin-top:14px"><a class="link" href="#/">← Back to scorecard</a></p></div>`;
+  const el=document.getElementById('pin'); el.focus();
+  el.oninput=e=>pinTry=e.target.value;
+  el.onkeydown=e=>{ if(e.key==='Enter') document.getElementById('go').click(); };
+  document.getElementById('go').onclick=async()=>{
+    if(pinTry===cfg.pin){ isAdmin=true; await sset('me:admin:'+pid,true,false); pinTry=''; renderAdmin(); }
+    else toast('Wrong PIN');
+  };
+}
+
+/* ---------- setup ---------- */
+const critText = cs => cs.map(c=>`${c.n} | ${c.w}`).join('\n');
+function parseCrit(txt){
+  return txt.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    const i=l.lastIndexOf('|');
+    if(i<0) return {n:l, w:0};
+    return {n:l.slice(0,i).trim(), w:parseFloat(l.slice(i+1).replace(/[^\d.]/g,''))||0};
+  }).filter(c=>c.n);
+}
+
+async function renderSetup(){
+  if(!draft) draft = defaultCfg();
+  const editing = setupStep===1;
+  const gwSum = draft.groups.reduce((s,g)=>s+(+g.weight||0),0);
+
+  app.innerHTML = masthead(false) + `
+    <div class="card" style="max-width:700px;margin:0 auto">
+      <div class="eyebrow">${editing?'Edit setup':'New election'}</div>
+      <h1 style="margin:11px 0 6px">${editing?'Update the election':'Set up the election'}</h1>
+      <p class="muted" style="margin-bottom:20px">Your rubrics are pre-filled. Add the candidate names, set a PIN, done.</p>
+
+      <label class="f" for="q">Title</label>
+      <input type="text" id="q" maxlength="120" value="${esc(draft.question)}">
+      <div style="height:16px"></div>
+      <label class="f" for="ti">Instructions to judges</label>
+      <input type="text" id="ti" maxlength="160" value="${esc(draft.title)}">
+
+      <div class="sep"></div>
+      <label class="f">Candidates</label>
+      <div id="clist">${draft.candidates.map((c,i)=>`
+        <div class="cand-edit"><span class="idx">${LETTERS[i]||i+1}</span>
+          <input type="text" data-i="${i}" maxlength="60" placeholder="Candidate ${LETTERS[i]||i+1} full name" value="${esc(c)}">
+          <button class="x" data-del="${i}" aria-label="Remove">✕</button></div>`).join('')}</div>
+      <button class="btn ghost sm" id="addc">+ Add candidate</button>
+
+      <div class="sep"></div>
+      <label class="f">Panels, weights &amp; criteria</label>
+      <p class="muted" style="margin:-3px 0 12px">One criterion per line, as <span class="mono">Name | weight</span>. Weights inside a panel are normalised, so they don't have to hit exactly 100.</p>
+      ${draft.groups.map((g,gi)=>{
+        const cs=(g.criteria||[]).reduce((s,c)=>s+(+c.w||0),0);
+        return `<div class="gbox">
+          <div class="gh">
+            <div class="nm"><label class="f">Panel name</label>
+              <input type="text" data-gn="${gi}" maxlength="60" value="${esc(g.name)}"></div>
+            <div class="wt"><label class="f">Weight %</label>
+              <input type="text" data-gw="${gi}" inputmode="numeric" maxlength="3" value="${esc(g.weight)}"></div>
+          </div>
+          <label class="f">Access code (optional — blank means anyone can pick this panel)</label>
+          <input type="text" data-gc="${gi}" maxlength="12" placeholder="e.g. 7788" value="${esc(g.code||'')}">
+          <div style="height:12px"></div>
+          <label class="f">Criteria — total ${r1(cs)}${Math.abs(cs-100)>0.5?' (will be normalised)':''}</label>
+          <textarea data-gx="${gi}">${esc(critText(g.criteria||[]))}</textarea>
+        </div>`;
+      }).join('')}
+      ${Math.abs(gwSum-100)>0.5?`<div class="note warn">Panel weights total ${r1(gwSum)}%, not 100. They'll be normalised automatically, but check them.</div>`:`<div class="note ok">Panel weights total 100%.</div>`}
+
+      <div class="sep"></div>
+      <div class="row">
+        <div style="flex:1;min-width:140px"><label class="f" for="pin2">Officer PIN</label>
+          <input type="text" id="pin2" inputmode="numeric" maxlength="8" placeholder="4 digits" value="${esc(draft.pin)}"></div>
+        <div style="flex:1;min-width:120px"><label class="f" for="seats">Seats</label>
+          <input type="text" id="seats" inputmode="numeric" maxlength="2" value="${esc(draft.seats)}"></div>
+        <div style="flex:1;min-width:120px"><label class="f" for="exp">Judges expected</label>
+          <input type="text" id="exp" inputmode="numeric" maxlength="4" value="${esc(draft.expected)}"></div>
+      </div>
+
+      <div style="height:18px"></div>
+      <button class="btn wide" id="save">${editing?'Save changes':'Create election'}</button>
+      ${editing?`<p class="center" style="margin-top:14px"><a class="link" id="cancel">Cancel</a></p>`:''}
+      ${editing&&ballots.length?`<div class="note warn" style="margin-top:16px">${ballots.length} scorecard${ballots.length===1?'':'s'} already submitted. Changing criteria or candidate order will scramble them — clear scorecards first if you edit those.</div>`:''}
+    </div>`;
+
+  const on=(id,fn)=>{const e=document.getElementById(id); if(e) e.oninput=fn;};
+  on('q',e=>draft.question=e.target.value);
+  on('ti',e=>draft.title=e.target.value);
+  on('pin2',e=>draft.pin=e.target.value.replace(/\D/g,''));
+  on('seats',e=>draft.seats=parseInt(e.target.value.replace(/\D/g,''),10)||2);
+  on('exp',e=>draft.expected=parseInt(e.target.value.replace(/\D/g,''),10)||60);
+  app.querySelectorAll('#clist input').forEach(i=>i.oninput=e=>draft.candidates[+e.target.dataset.i]=e.target.value);
+  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    if(draft.candidates.length<=2) return toast('Keep at least two candidates');
+    draft.candidates.splice(+b.dataset.del,1); renderSetup(); });
+  document.getElementById('addc').onclick=()=>{
+    if(draft.candidates.length>=12) return toast('12 candidates is the max');
+    draft.candidates.push(''); renderSetup(); };
+  app.querySelectorAll('[data-gn]').forEach(i=>i.oninput=e=>draft.groups[+e.target.dataset.gn].name=e.target.value);
+  app.querySelectorAll('[data-gw]').forEach(i=>i.onchange=e=>{
+    draft.groups[+e.target.dataset.gw].weight=parseFloat(e.target.value.replace(/[^\d.]/g,''))||0; renderSetup(); });
+  app.querySelectorAll('[data-gc]').forEach(i=>i.oninput=e=>draft.groups[+e.target.dataset.gc].code=e.target.value.trim());
+  app.querySelectorAll('[data-gx]').forEach(t=>t.onchange=e=>{
+    draft.groups[+e.target.dataset.gx].criteria=parseCrit(e.target.value); renderSetup(); });
+
+  const cancel=document.getElementById('cancel');
+  if(cancel) cancel.onclick=()=>{ draft=null; setupStep=0; renderAdmin(); };
+
+  document.getElementById('save').onclick=async()=>{
+    const cands=draft.candidates.map(c=>c.trim()).filter(Boolean);
+    if(!draft.question.trim()) return toast('Add a title');
+    if(cands.length<2) return toast('Add at least two candidates');
+    if(draft.seats<1||draft.seats>=cands.length) return toast(`Seats must be between 1 and ${cands.length-1}`);
+    if(!/^\d{4,8}$/.test(draft.pin)) return toast('PIN must be 4–8 digits');
+    for(const g of draft.groups){
+      if(!g.criteria||!g.criteria.length) return toast(`${g.name} has no criteria`);
+      if(g.criteria.some(c=>!(c.w>0))) return toast(`Every criterion in ${g.name} needs a weight`);
+    }
+    if(!pid) pid=rid(6);
+    cfg = Object.assign({}, cfg||{}, {
+      question:draft.question.trim(), title:draft.title.trim(), candidates:cands,
+      seats:draft.seats, expected:draft.expected, pin:draft.pin,
+      groups:draft.groups.map(g=>({id:g.id||rid(4), name:g.name.trim()||'Panel',
+        weight:+g.weight||0, code:(g.code||'').trim(), criteria:g.criteria})),
+      open: cfg?cfg.open:false, showResults: cfg?cfg.showResults:false,
+      allowChange: cfg?cfg.allowChange:true, askName: cfg?cfg.askName:true
+    });
+    if(!(await sset('cfg:'+pid,cfg,true) && await sset(K_ACTIVE,{pid},true))) return toast('Could not save. Try again.');
+    isAdmin=true; await sset('me:admin:'+pid,true,false);
+    draft=null; setupStep=0;
+    toast(editing?'Setup updated':'Election created — now open scoring');
+    await tick();
+  };
+}
+
+/* ==========================================================================
+   ROUTER
+   ========================================================================== */
+const route=()=>location.hash.startsWith('#/admin')?'admin':'judge';
+
+async function tick(){
+  await loadPoll();
+  if(cfg){
+    if(!isAdmin) isAdmin=!!(await sget('me:admin:'+pid,false));
+    await loadBallots();
+    if(!jName){ const n=await sget('me:name',false); if(n) jName=n; }
+  }
+  if(route()==='admin' && (draft||setupStep)) return;      // don't stomp a form in progress
+  if(route()==='judge' && jGroup && !mine) return;          // don't stomp a scorecard in progress
+  route()==='admin' ? renderAdmin() : renderJudge();
+}
+function loop(){
+  clearInterval(timer);
+  timer=setInterval(()=>{ if(!document.hidden) tick(); }, route()==='admin'?5000:15000);
+}
+window.addEventListener('hashchange',()=>{ draft=null; setupStep=0; tick(); loop(); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) tick(); });
+
+(async function start(){
+  app.innerHTML=`<div class="card center" style="margin-top:12vh"><div class="eyebrow">Loading</div>
+    <h2 style="margin-top:10px">Opening the scoring panel…</h2></div>`;
+  await initVoter(); await tick(); loop();
+})();
+</script>
