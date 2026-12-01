@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/preview.png" alt="vote" width="100%"></p>
+
 # VP Election — Scoring Panel
 
 Weighted panel scoring for a Vice President election. Judges score every
