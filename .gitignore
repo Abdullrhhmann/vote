@@ -8,3 +8,4 @@ election-data.*.json
 
 # Leftover source material — brand PDF, raw uploads — kept locally, never pushed.
 trash/
+.wrangler/

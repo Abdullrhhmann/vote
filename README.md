@@ -2,6 +2,9 @@
 
 # VP Election — Scoring Panel
 
+**Live demo:** https://vote-scoring.pages.dev (officer PIN `2468`, panel codes `1111` and `2222`; anyone can reset it).
+
+
 Weighted panel scoring for a Vice President election. Judges score every
 candidate on their panel's rubric from a phone; the returning officer watches
 live standings and exports the result.
@@ -190,3 +193,17 @@ that ever regresses.
 **Clear all scorecards** on the dashboard wipes ballots but keeps the setup.
 To start a completely different election, clear the scorecards and then use
 **Edit setup**.
+
+## Deploy on Cloudflare Pages
+
+The same handler also runs as a Cloudflare Pages Function (`functions/api/[[path]].js`), with a
+D1 table as the key/value store. One-time setup:
+
+```bash
+npx wrangler d1 create vote          # put the id in wrangler.toml
+npx wrangler d1 execute vote --remote --command \
+  "CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)"
+openssl rand -hex 32 | npx wrangler pages secret put ELECTION_SECRET --project-name vote-scoring
+```
+
+Deploy with `npx wrangler pages deploy`.
